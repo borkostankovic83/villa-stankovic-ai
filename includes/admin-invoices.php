@@ -419,7 +419,7 @@ function admin_invoice_render_document(array $invoice): void
     <article class="admin-invoice-paper" id="invoice-document">
         <header class="admin-invoice-paper__header">
             <div class="admin-invoice-paper__seller">
-                <img src="../assets/images/brand/logo.png" alt="Villa Stankovic">
+                <img src="../assets/images/brand/logo-public.png" alt="Villa Stankovic">
                 <p>
                     Villa Stankovic<br>
                     Brace Stipanic 22, Tivat, Montenegro
@@ -530,7 +530,7 @@ function admin_invoice_render_document(array $invoice): void
 
 function admin_invoice_pdf_logo(): array
 {
-    $logoPath = dirname(__DIR__) . '/assets/images/brand/logo-invoice.jpg';
+    $logoPath = dirname(__DIR__) . '/assets/images/brand/logo-public.png';
     if (!is_file($logoPath)) {
         throw new RuntimeException('The invoice logo file is missing.');
     }
@@ -539,17 +539,109 @@ function admin_invoice_pdf_logo(): array
     $imageData = file_get_contents($logoPath);
     if (
         !is_array($imageInfo)
-        || ($imageInfo['mime'] ?? '') !== 'image/jpeg'
+        || ($imageInfo['mime'] ?? '') !== 'image/png'
         || !is_string($imageData)
-        || $imageData === ''
+        || strlen($imageData) < 33
+        || substr($imageData, 0, 8) !== "\x89PNG\r\n\x1A\n"
     ) {
         throw new RuntimeException('The invoice logo file is invalid.');
     }
 
+    $width = (int) $imageInfo[0];
+    $height = (int) $imageInfo[1];
+    if (ord($imageData[24]) !== 8 || ord($imageData[25]) !== 6 || ord($imageData[28]) !== 0) {
+        throw new RuntimeException('The invoice logo must be a non-interlaced RGBA PNG.');
+    }
+
+    $idatData = '';
+    $chunkOffset = 8;
+    $imageLength = strlen($imageData);
+    while ($chunkOffset + 12 <= $imageLength) {
+        $chunkLength = unpack('Nlength', substr($imageData, $chunkOffset, 4))['length'];
+        if ($chunkOffset + 12 + $chunkLength > $imageLength) {
+            throw new RuntimeException('The invoice logo PNG is incomplete.');
+        }
+
+        $chunkType = substr($imageData, $chunkOffset + 4, 4);
+        if ($chunkType === 'IDAT') {
+            $idatData .= substr($imageData, $chunkOffset + 8, $chunkLength);
+        }
+        $chunkOffset += 12 + $chunkLength;
+        if ($chunkType === 'IEND') {
+            break;
+        }
+    }
+    if ($idatData === '' || !function_exists('zlib_decode') || !function_exists('gzcompress')) {
+        throw new RuntimeException('The invoice logo PNG could not be decoded.');
+    }
+
+    $decodedData = zlib_decode($idatData);
+    $rowLength = $width * 4;
+    if (!is_string($decodedData) || strlen($decodedData) !== ($rowLength + 1) * $height) {
+        throw new RuntimeException('The invoice logo PNG pixel data is invalid.');
+    }
+
+    $rgbData = str_repeat("\0", $width * $height * 3);
+    $alphaData = str_repeat("\0", $width * $height);
+    $previousRow = str_repeat("\0", $rowLength);
+    $decodedOffset = 0;
+    $paeth = static function (int $left, int $above, int $upperLeft): int {
+        $estimate = $left + $above - $upperLeft;
+        $leftDistance = abs($estimate - $left);
+        $aboveDistance = abs($estimate - $above);
+        $upperLeftDistance = abs($estimate - $upperLeft);
+        if ($leftDistance <= $aboveDistance && $leftDistance <= $upperLeftDistance) {
+            return $left;
+        }
+        return $aboveDistance <= $upperLeftDistance ? $above : $upperLeft;
+    };
+
+    for ($y = 0; $y < $height; $y++) {
+        $filterType = ord($decodedData[$decodedOffset++]);
+        if ($filterType > 4) {
+            throw new RuntimeException('The invoice logo PNG uses an unsupported row filter.');
+        }
+
+        $row = str_repeat("\0", $rowLength);
+        for ($x = 0; $x < $rowLength; $x++) {
+            $filteredByte = ord($decodedData[$decodedOffset++]);
+            $left = $x >= 4 ? ord($row[$x - 4]) : 0;
+            $above = ord($previousRow[$x]);
+            $upperLeft = $x >= 4 ? ord($previousRow[$x - 4]) : 0;
+            $predictor = match ($filterType) {
+                1 => $left,
+                2 => $above,
+                3 => intdiv($left + $above, 2),
+                4 => $paeth($left, $above, $upperLeft),
+                default => 0,
+            };
+            $row[$x] = chr(($filteredByte + $predictor) & 0xFF);
+        }
+
+        $rgbRowOffset = $y * $width * 3;
+        $alphaRowOffset = $y * $width;
+        for ($x = 0; $x < $width; $x++) {
+            $sourceOffset = $x * 4;
+            $rgbOffset = $rgbRowOffset + $x * 3;
+            $rgbData[$rgbOffset] = $row[$sourceOffset];
+            $rgbData[$rgbOffset + 1] = $row[$sourceOffset + 1];
+            $rgbData[$rgbOffset + 2] = $row[$sourceOffset + 2];
+            $alphaData[$alphaRowOffset + $x] = $row[$sourceOffset + 3];
+        }
+        $previousRow = $row;
+    }
+
+    $compressedRgb = gzcompress($rgbData);
+    $compressedAlpha = gzcompress($alphaData);
+    if (!is_string($compressedRgb) || !is_string($compressedAlpha)) {
+        throw new RuntimeException('The invoice logo PNG could not be compressed for the PDF.');
+    }
+
     return [
-        'data' => $imageData,
-        'width' => (int) $imageInfo[0],
-        'height' => (int) $imageInfo[1],
+        'data' => $compressedRgb,
+        'alpha' => $compressedAlpha,
+        'width' => $width,
+        'height' => $height,
     ];
 }
 
@@ -707,11 +799,17 @@ function admin_invoice_pdf(array $invoice): string
     $objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     $objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
     $logoObjectId = 5;
+    $logoMaskObjectId = 6;
     $objects[$logoObjectId] = '<< /Type /XObject /Subtype /Image /Width ' . $logo['width']
         . ' /Height ' . $logo['height']
-        . ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '
+        . ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /SMask '
+        . $logoMaskObjectId . ' 0 R /Length '
         . strlen($logo['data']) . " >>\nstream\n" . $logo['data'] . "\nendstream";
-    $nextObjectId = 6;
+    $objects[$logoMaskObjectId] = '<< /Type /XObject /Subtype /Image /Width ' . $logo['width']
+        . ' /Height ' . $logo['height']
+        . ' /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length '
+        . strlen($logo['alpha']) . " >>\nstream\n" . $logo['alpha'] . "\nendstream";
+    $nextObjectId = 7;
     foreach ($pages as $pageIndex => $pageLines) {
         $pageId = $nextObjectId++;
         $contentId = $nextObjectId++;
