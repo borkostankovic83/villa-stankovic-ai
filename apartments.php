@@ -1,6 +1,8 @@
 <?php
 require __DIR__ . '/includes/functions.php';
 $stays = require __DIR__ . '/includes/stays.php';
+require_once __DIR__ . '/includes/stay-pricing.php';
+$stayPrices = stay_pricing_for_current_year();
 $activePage = 'apartments';
 $pageTitle = t('Apartments and rooms | Villa Stankovic');
 $pageDescription = t('Explore apartments and rooms at Villa Stankovic in Tivat, Montenegro.');
@@ -32,6 +34,9 @@ include __DIR__ . '/includes/head.php';
                         <div class="stay-card__body">
                             <p class="eyebrow"><?= e(t($stay['category'])) ?></p>
                             <h2><?= e(t($stay['name'])) ?></h2>
+                            <?php if (isset($stayPrices[$stay['apartment_id']])): ?>
+                                <p class="stay-card__price"><?= e(t('From')) ?> <strong>€<?= e(format_stay_nightly_rate($stayPrices[$stay['apartment_id']])) ?></strong> <?= e(t('per night')) ?></p>
+                            <?php endif; ?>
                             <a class="text-link" href="apartment.php?stay=<?= e($stay['slug']) ?>"><?= e(t('View details')) ?> <span aria-hidden="true">→</span></a>
                         </div>
                     </article>

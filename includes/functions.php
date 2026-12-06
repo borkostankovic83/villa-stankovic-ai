@@ -11,7 +11,11 @@ function current_language(): string
     }
 
     $requestedLanguage = $_GET['lang'] ?? null;
-    if (is_string($requestedLanguage) && in_array($requestedLanguage, ['en', 'sr'], true)) {
+    if ($requestedLanguage === 'sr') {
+        $requestedLanguage = 'cnr';
+    }
+
+    if (is_string($requestedLanguage) && in_array($requestedLanguage, ['en', 'cnr'], true)) {
         $language = $requestedLanguage;
         if (!headers_sent()) {
             setcookie('villa_language', $language, [
@@ -27,7 +31,11 @@ function current_language(): string
     }
 
     $savedLanguage = $_COOKIE['villa_language'] ?? null;
-    $language = is_string($savedLanguage) && in_array($savedLanguage, ['en', 'sr'], true)
+    if ($savedLanguage === 'sr') {
+        $savedLanguage = 'cnr';
+    }
+
+    $language = is_string($savedLanguage) && in_array($savedLanguage, ['en', 'cnr'], true)
         ? $savedLanguage
         : 'en';
 
@@ -63,4 +71,35 @@ function t(string $source): string
 function e(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function request_is_localhost(): bool
+{
+    $hostHeader = $_SERVER['HTTP_HOST'] ?? '';
+    $host = is_string($hostHeader) ? parse_url('http://' . $hostHeader, PHP_URL_HOST) : false;
+    $host = is_string($host) ? strtolower(trim($host, '[]')) : '';
+    if (!in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+        return false;
+    }
+
+    $remoteAddress = $_SERVER['REMOTE_ADDR'] ?? '';
+    if (!is_string($remoteAddress) || filter_var($remoteAddress, FILTER_VALIDATE_IP) === false) {
+        return false;
+    }
+
+    $packedAddress = inet_pton($remoteAddress);
+    if (!is_string($packedAddress)) {
+        return false;
+    }
+
+    if (strlen($packedAddress) === 4) {
+        return ord($packedAddress[0]) === 127;
+    }
+
+    if ($packedAddress === inet_pton('::1')) {
+        return true;
+    }
+
+    return substr($packedAddress, 0, 12) === str_repeat("\0", 10) . "\xff\xff"
+        && ord($packedAddress[12]) === 127;
 }

@@ -1,26 +1,14 @@
 <?php
 
+require_once __DIR__ . '/site-config.php';
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-$contactConfig = [];
-$smtpConfigPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'smtpConfig.php';
-if (is_file($smtpConfigPath)) {
-    $loadedContactConfig = require $smtpConfigPath;
-    if (is_array($loadedContactConfig)) {
-        $contactConfig = $loadedContactConfig;
-    }
-}
-
-$contactSecrets = [];
-$contactSecretsPath = __DIR__ . DIRECTORY_SEPARATOR . 'local-secrets.php';
-if (is_file($contactSecretsPath)) {
-    $loadedContactSecrets = require $contactSecretsPath;
-    if (is_array($loadedContactSecrets)) {
-        $contactSecrets = $loadedContactSecrets;
-    }
-}
+$siteConfig = villa_site_config();
+$contactConfig = is_array($siteConfig['smtp'] ?? null) ? $siteConfig['smtp'] : [];
+$contactSecrets = is_array($siteConfig['captcha'] ?? null) ? $siteConfig['captcha'] : [];
 
 if (!isset($_SESSION['contact_csrf_token']) || !is_string($_SESSION['contact_csrf_token'])) {
     $_SESSION['contact_csrf_token'] = bin2hex(random_bytes(32));
@@ -89,8 +77,9 @@ function verify_contact_recaptcha(string $token, string $secret): bool
 
 function send_contact_email(array $smtpConfig, array $message): bool
 {
-    $autoloadPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'Villa-Stankovic'
-        . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+    $autoloadPath = is_string($smtpConfig['phpmailer_autoload'] ?? null)
+        ? trim($smtpConfig['phpmailer_autoload'])
+        : '';
     if (!is_file($autoloadPath)) {
         error_log('Contact form could not find the configured PHPMailer autoloader.');
         return false;
@@ -160,10 +149,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     ) {
         $flashMessage = t('Please check your details and try again.');
     } elseif (
-        $recaptchaToken === ''
-        || !is_string($contactSecrets['recaptcha_secret'] ?? null)
-        || $contactSecrets['recaptcha_secret'] === ''
-        || !verify_contact_recaptcha($recaptchaToken, $contactSecrets['recaptcha_secret'])
+        !request_is_localhost()
+        && (
+            $recaptchaToken === ''
+            || !is_string($contactSecrets['secret'] ?? null)
+            || $contactSecrets['secret'] === ''
+            || !verify_contact_recaptcha($recaptchaToken, $contactSecrets['secret'])
+        )
     ) {
         $flashMessage = t('Verification failed. Please try again or contact us by phone.');
     } elseif (!send_contact_email($contactConfig, [

@@ -14,6 +14,13 @@ if ($stay === null) {
     http_response_code(404);
 }
 
+$stayPrice = null;
+if ($stay !== null) {
+    require_once __DIR__ . '/includes/stay-pricing.php';
+    $stayPrices = stay_pricing_for_current_year();
+    $stayPrice = $stayPrices[$stay['apartment_id']] ?? null;
+}
+
 $activePage = 'apartments';
 $pageTitle = $stay ? t($stay['name']) . ' | Villa Stankovic' : t('Stay not found | Villa Stankovic');
 $pageDescription = $stay
@@ -64,11 +71,14 @@ include __DIR__ . '/includes/head.php';
                 <div>
                     <p class="eyebrow"><?= e(t('Your stay')) ?></p>
                     <h2><?= e(t('A comfortable base for')) ?> <em><?= e(t('time in Tivat.')) ?></em></h2>
-                    <p><?= e(t('Get in touch with our team for current availability, seasonal pricing, and more details about')) ?> <?= e(t($stay['name'])) ?>. <?= e(t('We will be glad to help you plan your stay.')) ?></p>
+                    <p><?= e(t('Get in touch with our team for current availability and more details about')) ?> <?= e(t($stay['name'])) ?>. <?= e(t('We will be glad to help you plan your stay.')) ?></p>
                 </div>
                 <aside class="detail-contact">
                     <p class="eyebrow"><?= e(t('Plan your visit')) ?></p>
                     <h2><?= e(t('Ask us about this stay')) ?></h2>
+                    <?php if ($stayPrice !== null): ?>
+                        <p class="detail-contact__price"><?= e(t('From')) ?> <strong>€<?= e(format_stay_nightly_rate($stayPrice)) ?></strong> <?= e(t('per night')) ?></p>
+                    <?php endif; ?>
                     <a class="button" href="contact.php"><?= e(t('Contact us')) ?></a>
                     <a class="text-link" href="tel:+38267557770"><?= e(t('Call +382 67 557 770')) ?></a>
                 </aside>

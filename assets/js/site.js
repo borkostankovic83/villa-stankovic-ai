@@ -1,6 +1,51 @@
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const navigation = document.querySelector('#primary-navigation');
 
+const heroCarousel = document.querySelector('#home-hero');
+
+if (heroCarousel && window.bootstrap && window.bootstrap.Carousel) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const carouselOptions = {
+        interval: 6000,
+        pause: false,
+    };
+
+    if (!prefersReducedMotion) {
+        carouselOptions.ride = 'carousel';
+    }
+
+    const carousel = new window.bootstrap.Carousel(heroCarousel, carouselOptions);
+    const toggleButton = heroCarousel.querySelector('[data-hero-toggle]');
+
+    if (toggleButton) {
+        const toggleIcon = toggleButton.querySelector('[data-hero-toggle-icon]');
+        const toggleLabel = toggleButton.querySelector('[data-hero-toggle-label]');
+        const pauseLabel = toggleButton.getAttribute('aria-label');
+        const playLabel = toggleButton.dataset.playLabel;
+        let isPaused = prefersReducedMotion;
+
+        if (isPaused) {
+            toggleButton.setAttribute('aria-label', playLabel);
+            toggleLabel.textContent = playLabel;
+            toggleIcon.textContent = '▶';
+        }
+
+        toggleButton.addEventListener('click', () => {
+            isPaused = !isPaused;
+            if (isPaused) {
+                carousel.pause();
+            } else {
+                carousel.cycle();
+            }
+
+            const label = isPaused ? playLabel : pauseLabel;
+            toggleButton.setAttribute('aria-label', label);
+            toggleLabel.textContent = label;
+            toggleIcon.textContent = isPaused ? '▶' : 'Ⅱ';
+        });
+    }
+}
+
 if (menuToggle && navigation) {
     const closeMenu = () => {
         menuToggle.setAttribute('aria-expanded', 'false');
