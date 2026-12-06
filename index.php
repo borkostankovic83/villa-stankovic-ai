@@ -9,9 +9,31 @@ include __DIR__ . '/includes/head.php';
 <body>
 <?php include __DIR__ . '/includes/header.php'; ?>
 <main id="main">
-    <section class="hero">
-        <img class="hero__image" src="assets/images/hero.jpg" width="1600" height="1069" alt="" fetchpriority="high">
+    <section class="hero carousel slide carousel-fade" id="home-hero" aria-label="<?= e(t('Villa Stankovic photo gallery')) ?>">
+        <div class="carousel-inner hero__slides">
+            <div class="carousel-item active">
+                <img class="hero__image" src="assets/images/hero/hero-slide-1.jpg" width="1920" height="1282" alt="" fetchpriority="high">
+            </div>
+            <div class="carousel-item">
+                <img class="hero__image" src="assets/images/hero/hero-slide-2.jpg" width="1920" height="1282" alt="" loading="lazy">
+            </div>
+            <div class="carousel-item">
+                <img class="hero__image" src="assets/images/hero/hero-slide-3.jpg" width="1920" height="1282" alt="" loading="lazy">
+            </div>
+        </div>
         <div class="hero__shade"></div>
+        <button class="carousel-control-prev hero__control" type="button" data-bs-target="#home-hero" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden"><?= e(t('Previous slide')) ?></span>
+        </button>
+        <button class="carousel-control-next hero__control" type="button" data-bs-target="#home-hero" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden"><?= e(t('Next slide')) ?></span>
+        </button>
+        <button class="hero__toggle" type="button" data-hero-toggle aria-label="<?= e(t('Pause slideshow')) ?>" data-play-label="<?= e(t('Play slideshow')) ?>">
+            <span data-hero-toggle-icon aria-hidden="true">Ⅱ</span>
+            <span class="visually-hidden" data-hero-toggle-label><?= e(t('Pause slideshow')) ?></span>
+        </button>
         <div class="container hero__content">
             <p class="eyebrow eyebrow--light"><?= e(t('Villa Stankovic · Tivat, Montenegro')) ?></p>
             <h1><?= e(t('A little closer to the')) ?> <em><?= e(t('Adriatic')) ?></em></h1>
@@ -73,7 +95,7 @@ include __DIR__ . '/includes/head.php';
     <section class="location section">
         <div class="container location__grid">
             <div class="location__photo">
-                <img src="assets/images/stay-condo.jpg" width="1000" height="667" alt="<?= e(t('A welcoming space at Villa Stankovic')) ?>" loading="lazy">
+                <img src="assets/images/stays/stay-condo.jpg" width="1000" height="667" alt="<?= e(t('A welcoming space at Villa Stankovic')) ?>" loading="lazy">
                 <span class="location__caption"><?= e(t('Tivat · Bay of Kotor')) ?></span>
             </div>
             <div class="location__copy">

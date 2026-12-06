@@ -1,1 +1,3 @@
 /includes/local-secrets.php
+/includes/admin-secrets.php
+/includes/database-secrets.php

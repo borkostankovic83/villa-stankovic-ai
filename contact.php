@@ -6,8 +6,8 @@ $activePage = 'contact';
 $pageTitle = t('Contact us | Villa Stankovic');
 $pageDescription = t('Contact Villa Stankovic to ask about stays and availability in Tivat, Montenegro.');
 
-$contactMapKey = is_string($contactConfig['google_api_key'] ?? null) ? trim($contactConfig['google_api_key']) : '';
-$contactPlaceId = is_string($contactConfig['google_place_id'] ?? null) ? trim($contactConfig['google_place_id']) : '';
+$contactMapKey = is_string($siteConfig['google_api_key'] ?? null) ? trim($siteConfig['google_api_key']) : '';
+$contactPlaceId = is_string($siteConfig['google_place_id'] ?? null) ? trim($siteConfig['google_place_id']) : '';
 $contactMapUrl = '';
 if ($contactMapKey !== '' && $contactPlaceId !== '') {
     $contactMapUrl = 'https://www.google.com/maps/embed/v1/place?key=' . rawurlencode($contactMapKey)
@@ -15,8 +15,8 @@ if ($contactMapKey !== '' && $contactPlaceId !== '') {
 }
 $contactMapSearchUrl = 'https://www.google.com/maps/search/?api=1&query='
     . rawurlencode('Villa Stankovic, Brace Stipanic 22, Tivat, Montenegro');
-$contactSiteKey = is_string($contactSecrets['recaptcha_site_key'] ?? null)
-    ? $contactSecrets['recaptcha_site_key']
+$contactSiteKey = !request_is_localhost() && is_string($contactSecrets['site_key'] ?? null)
+    ? $contactSecrets['site_key']
     : '';
 
 include __DIR__ . '/includes/head.php';

@@ -1,16 +1,7 @@
 <?php
 require __DIR__ . '/includes/functions.php';
 $activePage = 'facilities';
-$facilities = [
-    ['number' => '01', 'title' => 'Summer kitchen', 'text' => 'A practical outdoor kitchen for slow meals and warm evenings.'],
-    ['number' => '02', 'title' => 'Outdoor seating', 'text' => 'Take a seat, unwind and enjoy the fresh air.'],
-    ['number' => '03', 'title' => 'Parking', 'text' => 'Guest parking is available at the villa.'],
-    ['number' => '04', 'title' => 'Close to the beach', 'text' => 'Enjoy the Adriatic coast and the beaches around Tivat.'],
-    ['number' => '05', 'title' => 'Villa garden', 'text' => 'A green garden offers a calm place to pause between outings.'],
-    ['number' => '06', 'title' => 'Wi-Fi and cable TV', 'text' => 'Wi-Fi and cable television are available in the apartments.'],
-    ['number' => '07', 'title' => 'Porto Montenegro', 'text' => 'The marina and its waterfront shops and cafes are within walking distance.'],
-    ['number' => '08', 'title' => 'Laundry', 'text' => 'Laundry facilities are available for guests.'],
-];
+$facilities = require __DIR__ . '/includes/facilities.php';
 $pageTitle = t('Facilities | Villa Stankovic');
 $pageDescription = t('Explore the facilities and nearby attractions at Villa Stankovic in Tivat.');
 include __DIR__ . '/includes/head.php';
@@ -36,9 +27,12 @@ include __DIR__ . '/includes/head.php';
             <div class="facility-grid">
                 <?php foreach ($facilities as $facility): ?>
                     <article class="facility-card">
-                        <span class="facility-card__number"><?= e($facility['number']) ?></span>
-                        <h2><?= e(t($facility['title'])) ?></h2>
-                        <p><?= e(t($facility['text'])) ?></p>
+                        <img class="facility-card__image" src="assets/images/facilities/<?= e($facility['image']) ?>" width="310" height="200" alt="" loading="lazy">
+                        <div class="facility-card__body">
+                            <span class="facility-card__number"><?= e($facility['number']) ?></span>
+                            <h2><?= e($facility['title_' . current_language()]) ?></h2>
+                            <p><?= e($facility['description_' . current_language()]) ?></p>
+                        </div>
                     </article>
                 <?php endforeach; ?>
             </div>

@@ -1,3 +1,4 @@
+/* Foundations and public-site shell */
 :root {
     color-scheme: light;
     --ink: #202935;
@@ -184,12 +185,11 @@ button:focus-visible {
     opacity: 1;
 }
 
-.language-switch__flag {
-    display: block;
-    width: 22px;
-    height: 15px;
-    border-radius: 1px;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+.language-switch__code {
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
 }
 
 .menu-toggle {
@@ -248,6 +248,7 @@ button:focus-visible {
     color: var(--ink);
 }
 
+/* Homepage */
 .hero {
     position: relative;
     display: flex;
@@ -256,6 +257,21 @@ button:focus-visible {
     overflow: hidden;
     color: #fff;
     background: #303943;
+}
+
+.hero__slides {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.hero__slides,
+.hero__slides .carousel-item {
+    height: 100%;
+}
+
+.hero.carousel-fade .carousel-item {
+    transition: opacity 900ms ease-in-out;
 }
 
 .hero__image,
@@ -269,9 +285,17 @@ button:focus-visible {
 .hero__image {
     object-fit: cover;
     object-position: center 54%;
+    transform: scale(1.05);
+    transition: transform 7s ease;
+}
+
+.hero .carousel-item.active .hero__image {
+    transform: scale(1);
 }
 
 .hero__shade {
+    z-index: 1;
+    pointer-events: none;
     background: linear-gradient(90deg, rgba(17, 26, 34, 0.78) 0%, rgba(17, 26, 34, 0.51) 46%, rgba(17, 26, 34, 0.08) 100%);
 }
 
@@ -279,6 +303,70 @@ button:focus-visible {
     position: relative;
     z-index: 1;
     padding-block: 92px;
+}
+
+.hero__control {
+    z-index: 3;
+    top: 50%;
+    right: 24px;
+    bottom: auto;
+    left: auto;
+    width: 42px;
+    height: 42px;
+    opacity: 0.8;
+}
+
+.hero__control.carousel-control-prev {
+    transform: translateY(-48px);
+}
+
+.hero__control.carousel-control-next {
+    transform: translateY(6px);
+}
+
+.hero__toggle {
+    position: absolute;
+    z-index: 3;
+    top: 24px;
+    right: 24px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(32, 41, 53, 0.45);
+    font: inherit;
+}
+
+.hero__toggle:hover {
+    background: rgba(32, 41, 53, 0.85);
+}
+
+.hero__scroll {
+    z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero.carousel-fade .carousel-item,
+    .hero__image {
+        transition: none;
+    }
+
+    .hero__image,
+    .hero .carousel-item.active .hero__image {
+        transform: none;
+    }
+
+    .facility-card,
+    .facility-card__image {
+        transition: none;
+    }
+
+    .facility-card:hover {
+        transform: none;
+    }
 }
 
 .eyebrow {
@@ -493,7 +581,11 @@ h2 em {
 
 .stay-card {
     min-width: 0;
+    overflow: hidden;
+    border: 1px solid #eee9dd;
+    border-radius: 8px;
     background: #fff;
+    box-shadow: 0 8px 24px rgba(32, 41, 53, 0.045);
 }
 
 .stay-card__image-link {
@@ -505,7 +597,8 @@ h2 em {
 
 .stay-card__image {
     width: 100%;
-    aspect-ratio: 1.43;
+    height: auto;
+    aspect-ratio: 1.6;
     object-fit: cover;
     transition: transform 420ms ease;
 }
@@ -529,7 +622,7 @@ h2 em {
 }
 
 .stay-card__body {
-    padding: 24px 24px 26px;
+    padding: 20px 22px 22px;
 }
 
 .stay-card__body .eyebrow {
@@ -542,6 +635,17 @@ h2 em {
     font-family: var(--serif);
     font-size: 25px;
     line-height: 1.25;
+}
+
+.stay-card__price {
+    margin: -4px 0 16px;
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.stay-card__price strong {
+    color: var(--ink);
+    font-size: 17px;
 }
 
 .stay-card__body .text-link {
@@ -660,13 +764,14 @@ h2 em {
     gap: 16px;
 }
 
+/* Shared interior-page components */
 .page-hero {
     display: flex;
     min-height: 390px;
     align-items: end;
     padding-block: 70px;
     color: #fff;
-    background: linear-gradient(100deg, rgba(24, 33, 42, 0.94), rgba(32, 41, 53, 0.7)), url("../images/hero.jpg") center 48% / cover no-repeat;
+    background: linear-gradient(100deg, rgba(24, 33, 42, 0.94), rgba(32, 41, 53, 0.7)), url("../images/hero/hero.jpg") center 48% / cover no-repeat;
 }
 
 .page-hero--compact {
@@ -707,15 +812,37 @@ h2 em {
 .facility-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
+    gap: 24px;
+}
+
+.facility-card__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.55;
+    object-fit: cover;
+    transition: transform 450ms ease;
+}
+
+.facility-card:hover .facility-card__image {
+    transform: scale(1.04);
+}
+
+.facility-card__body {
+    padding: 24px;
 }
 
 .facility-card {
-    min-height: 220px;
-    padding: 24px;
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    min-height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: 0 6px 20px rgba(32, 41, 53, 0.06);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.facility-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(32, 41, 53, 0.12);
 }
 
 .facility-card__number {
@@ -938,6 +1065,19 @@ h2 em {
     font-size: 30px;
 }
 
+.detail-contact__price {
+    margin: -10px 0 18px;
+    color: var(--ink-soft);
+    font-size: 14px;
+}
+
+.detail-contact__price strong {
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 400;
+}
+
 .detail-contact .button,
 .detail-contact .text-link {
     display: flex;
@@ -945,6 +1085,7 @@ h2 em {
     margin-top: 14px;
 }
 
+/* Contact page and form states */
 .contact-grid {
     display: grid;
     grid-template-columns: 0.9fr 1.1fr;
@@ -1125,6 +1266,7 @@ h2 em {
     margin: 0;
 }
 
+/* Responsive layouts */
 @media (max-width: 900px) {
     .navigation {
         gap: 18px;
@@ -1414,6 +1556,9 @@ h2 em {
 
     .facility-card {
         min-height: 0;
+    }
+
+    .facility-card__body {
         padding: 20px;
     }
 

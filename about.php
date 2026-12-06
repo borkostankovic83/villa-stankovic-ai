@@ -18,7 +18,7 @@ include __DIR__ . '/includes/head.php';
     <section class="section">
         <div class="container story-grid">
             <div class="story-grid__image">
-                <img src="assets/images/hero.jpg" width="1600" height="1069" alt="<?= e(t('Villa Stankovic in Tivat')) ?>" loading="lazy">
+                <img src="assets/images/hero/hero.jpg" width="1600" height="1069" alt="<?= e(t('Villa Stankovic in Tivat')) ?>" loading="lazy">
             </div>
             <div class="story-grid__copy">
                 <p class="eyebrow"><?= e(t('Our story')) ?></p>
