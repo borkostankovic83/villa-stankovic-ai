@@ -71,7 +71,20 @@ include __DIR__ . '/includes/head.php';
                 <div>
                     <p class="eyebrow"><?= e(t('Your stay')) ?></p>
                     <h2><?= e(t('A comfortable base for')) ?> <em><?= e(t('time in Tivat.')) ?></em></h2>
-                    <p><?= e(t('Get in touch with our team for current availability and more details about')) ?> <?= e(t($stay['name'])) ?>. <?= e(t('We will be glad to help you plan your stay.')) ?></p>
+                    <?php $description = trim($stay['description_' . current_language()]); ?>
+                    <?php if ($description !== ''): ?>
+                        <p><?= nl2br(e($description)) ?></p>
+                    <?php else: ?>
+                        <p><?= e(t('Get in touch with our team for current availability and more details about')) ?> <?= e(t($stay['name'])) ?>. <?= e(t('We will be glad to help you plan your stay.')) ?></p>
+                    <?php endif; ?>
+                    <p><?= e(sprintf(t('Up to %d guests'), $stay['capacity'])) ?></p>
+                    <?php $amenities = array_filter(array_map('trim', preg_split('/\R/u', $stay['amenities_' . current_language()]) ?: []), static fn (string $item): bool => $item !== ''); ?>
+                    <?php if ($amenities !== []): ?>
+                        <h3><?= e(t('Amenities')) ?></h3>
+                        <ul>
+                            <?php foreach ($amenities as $amenity): ?><li><?= e($amenity) ?></li><?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
                 </div>
                 <aside class="detail-contact">
                     <p class="eyebrow"><?= e(t('Plan your visit')) ?></p>

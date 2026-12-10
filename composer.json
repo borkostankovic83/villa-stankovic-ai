@@ -1,0 +1,9 @@
+{
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "ext-mbstring": "*",
+        "ext-zlib": "*",
+        "dompdf/dompdf": "^3.1"
+    }
+}

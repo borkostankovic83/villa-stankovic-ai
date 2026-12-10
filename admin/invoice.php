@@ -163,15 +163,16 @@ admin_render_header($savedInvoice !== null ? 'Invoice ' . (string) $savedInvoice
 
     <?php if ($savedInvoice !== null): ?>
         <div class="admin-invoice-actions">
-            <button class="button button--small" type="button" data-invoice-print>Print / Save PDF</button>
+            <button class="button button--small" type="button" data-pdf-print>Print / Save PDF</button>
             <button
                 class="button button--small admin-invoice-share"
                 type="button"
-                data-invoice-share
-                data-invoice-number="<?= e((string) $savedInvoice['invoice_number']) ?>"
+                data-pdf-share
+                data-pdf-name="<?= e((string) $savedInvoice['invoice_number']) ?>"
+                data-pdf-label="invoice <?= e((string) $savedInvoice['invoice_number']) ?>"
                 data-pdf-url="invoice-pdf.php?id=<?= e((string) $savedInvoice['id']) ?>"
             >Share PDF</button>
-            <p role="status" aria-live="polite" data-invoice-share-status>On a phone, choose Viber in the share sheet. No email is sent automatically.</p>
+            <p role="status" aria-live="polite" data-pdf-share-status>On a phone, choose Viber or an email app in the share sheet. No email is sent automatically.</p>
         </div>
         <?php admin_invoice_render_document($savedInvoice); ?>
     <?php elseif (!$isSavedView && $loadError === ''): ?>
@@ -357,4 +358,4 @@ admin_render_header($savedInvoice !== null ? 'Invoice ' . (string) $savedInvoice
         <?php endif; ?>
     <?php endif; ?>
 </div>
-<?php admin_render_footer('admin-invoice.js');
+<?php admin_render_footer('admin-invoice.js', true);

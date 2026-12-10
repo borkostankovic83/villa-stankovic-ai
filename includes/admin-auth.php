@@ -33,12 +33,12 @@ function admin_authenticate(string $email, string $password): bool
 {
     $connection = database_connection();
     $statement = $connection->prepare(
-        'SELECT id, email, password_hash FROM admin_users WHERE email = ? LIMIT 1'
+        'SELECT id, email, password_hash, session_version, is_active FROM admin_users WHERE email = ? LIMIT 1'
     );
     $normalizedEmail = strtolower(trim($email));
     $statement->bind_param('s', $normalizedEmail);
     $statement->execute();
-    $statement->bind_result($userId, $storedEmail, $passwordHash);
+    $statement->bind_result($userId, $storedEmail, $passwordHash, $sessionVersion, $isActive);
     if (!$statement->fetch()) {
         $statement->close();
 
@@ -46,14 +46,19 @@ function admin_authenticate(string $email, string $password): bool
     }
     $statement->close();
 
-    if (!is_string($storedEmail) || !is_string($passwordHash) || !password_verify($password, $passwordHash)) {
+    if ((int) $isActive !== 1 || !is_string($storedEmail) || !is_string($passwordHash) || !password_verify($password, $passwordHash)) {
         return false;
     }
 
+    $update = $connection->prepare('UPDATE admin_users SET last_login_at = NOW() WHERE id = ? AND session_version = ? AND is_active = 1');
+    $update->bind_param('ii', $userId, $sessionVersion);
+    $update->execute();
+    $update->close();
     admin_start_session();
     session_regenerate_id(true);
     $_SESSION['villa_admin_user_id'] = (int) $userId;
     $_SESSION['villa_admin_email'] = $storedEmail;
+    $_SESSION['villa_admin_session_version'] = (int) $sessionVersion;
     unset($_SESSION['villa_admin_csrf']);
 
     return true;
@@ -99,9 +104,35 @@ function admin_is_authenticated(): bool
 {
     admin_start_session();
 
-    return isset($_SESSION['villa_admin_user_id'], $_SESSION['villa_admin_email'])
-        && is_int($_SESSION['villa_admin_user_id'])
-        && is_string($_SESSION['villa_admin_email']);
+    if (!isset($_SESSION['villa_admin_user_id'], $_SESSION['villa_admin_email'], $_SESSION['villa_admin_session_version'])
+        || !is_int($_SESSION['villa_admin_user_id'])
+        || !is_string($_SESSION['villa_admin_email'])
+        || !is_int($_SESSION['villa_admin_session_version'])) {
+        return false;
+    }
+
+    try {
+        $statement = database_connection()->prepare(
+            'SELECT email, display_name, avatar_data IS NOT NULL AS has_avatar FROM admin_users
+             WHERE id = ? AND session_version = ? AND is_active = 1'
+        );
+        $statement->bind_param('ii', $_SESSION['villa_admin_user_id'], $_SESSION['villa_admin_session_version']);
+        $statement->execute();
+        $user = $statement->get_result()->fetch_assoc();
+        $statement->close();
+    } catch (RuntimeException | mysqli_sql_exception $exception) {
+        error_log('Admin session validation failed: ' . $exception->getMessage());
+        http_response_code(503);
+        exit('Admin sign-in is temporarily unavailable. Check the account database and migration 016.');
+    }
+    if (!$user) {
+        unset($_SESSION['villa_admin_user_id'], $_SESSION['villa_admin_email'], $_SESSION['villa_admin_session_version']);
+        return false;
+    }
+    $_SESSION['villa_admin_email'] = $user['email'];
+    $_SESSION['villa_admin_display_name'] = $user['display_name'];
+    $_SESSION['villa_admin_has_avatar'] = (bool) $user['has_avatar'];
+    return true;
 }
 
 function admin_require_auth(): void

@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/site-config.php';
+require_once __DIR__ . '/contact-inquiries.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
@@ -158,16 +159,31 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         )
     ) {
         $flashMessage = t('Verification failed. Please try again or contact us by phone.');
-    } elseif (!send_contact_email($contactConfig, [
-        'name' => $name,
-        'email' => $email,
-        'phone' => $phone,
-        'message' => $message,
-    ])) {
-        $flashMessage = t('We could not send your message just now. Please call or email us instead.');
     } else {
-        $flashType = 'success';
-        $flashMessage = t('Thank you. Your message has been sent.');
+        $inquiry = ['name' => $name, 'email' => $email, 'phone' => $phone, 'message' => $message];
+        try {
+            $inquiryId = contact_inquiry_save($inquiry);
+        } catch (RuntimeException | mysqli_sql_exception $exception) {
+            error_log('Contact inquiry could not be saved: ' . $exception->getMessage());
+            $inquiryId = null;
+        }
+
+        if ($inquiryId === null) {
+            $flashMessage = t('We could not send your message just now. Please call or email us instead.');
+        } else {
+            $sent = send_contact_email($contactConfig, $inquiry);
+            try {
+                contact_inquiry_set_notification($inquiryId, $sent);
+            } catch (RuntimeException | mysqli_sql_exception $exception) {
+                error_log('Contact inquiry notification status could not be saved: ' . $exception->getMessage());
+            }
+            if ($sent) {
+                $flashType = 'success';
+                $flashMessage = t('Thank you. Your message has been sent.');
+            } else {
+                $flashMessage = t('Your message was saved, but the email notification failed. Please call us if your request is urgent.');
+            }
+        }
     }
 
     $_SESSION['contact_flash'] = [

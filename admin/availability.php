@@ -22,6 +22,7 @@ $rateFormValues = [
     'start_date' => '',
     'end_date' => '',
     'nightly_rate' => '',
+    'replace_overlapping' => false,
 ];
 $isDetailView = array_key_exists('apartment_id', $_GET);
 
@@ -201,6 +202,7 @@ try {
                         'start_date' => $startDate,
                         'end_date' => $endDate,
                         'nightly_rate' => $nightlyRate,
+                        'replace_overlapping' => ($_POST['replace_overlapping'] ?? '') === '1',
                     ];
                 }
 
@@ -211,7 +213,8 @@ try {
                     $rateId,
                     $startDate,
                     $endDate,
-                    $nightlyRate
+                    $nightlyRate,
+                    $rateId === null && ($_POST['replace_overlapping'] ?? '') === '1'
                 );
             }
 
@@ -291,7 +294,8 @@ admin_render_header('Availability', 'availability');
             <p class="admin-page-heading__description"><?= $isDetailView ? 'Check open nights and existing bookings or date blocks for this room.' : 'Compare open nights across every room. Select a calendar to see its details.' ?></p>
         </div>
         <div class="admin-page-heading__actions">
-            <a class="admin-booking-action" href="bookings.php">All bookings</a>
+            <a class="admin-booking-action" href="bookings.php">Bookings</a>
+            <a class="admin-booking-action" href="room-search.php">Find rooms</a>
             <a class="button button--small" href="create-booking.php">Add booking</a>
         </div>
     </div>
@@ -410,7 +414,7 @@ admin_render_header('Availability', 'availability');
                     <?php else: ?>
                         <?php
                         $status = $cell['unavailable'] ? 'Booked or blocked' : ($cell['past'] ? 'Past date' : 'Available');
-                        $statusLabel = $cell['unavailable'] ? 'Busy' : ($cell['past'] ? 'Past' : 'Available');
+                        $statusLabel = $cell['unavailable'] ? 'Busy' : ($cell['past'] ? 'Past' : 'Open');
                         $classes = ['admin-availability-calendar__day'];
                         if ($cell['unavailable']) {
                             $classes[] = 'is-unavailable';
@@ -477,7 +481,7 @@ admin_render_header('Availability', 'availability');
                             <p class="eyebrow"><?= e((string) $pricingYear) ?> room rates</p>
                             <h3 id="rate-editor-heading">Set a price for a date range</h3>
                         </div>
-                        <p>Click a start date and an end date on the calendar. Use the date fields for ranges across months. Edit or delete overlapping periods below before adding a new range.</p>
+                        <p>Click a start and end date on the calendar, or use the date fields for longer ranges. To change existing prices, select the replacement option below; prices outside your range stay unchanged.</p>
                     </div>
                     <form method="post" action="<?= e($rateFormAction) ?>" class="admin-rate-form" data-rate-form>
                         <input type="hidden" name="csrf_token" value="<?= e(admin_csrf_token()) ?>">
@@ -490,13 +494,14 @@ admin_render_header('Availability', 'availability');
                         </label>
                         <label class="admin-facility-field">
                             <span>To · included</span>
-                            <input type="date" name="end_date" min="<?= e($yearStartDate->format('Y-m-d')) ?>" max="<?= e($yearEndDate->format('Y-m-d')) ?>" value="<?= e($rateFormValues['end_date']) ?>" required>
+                            <input type="date" name="end_date" min="<?= e($yearStartDate->format('Y-m-d')) ?>" max="9998-12-31" value="<?= e($rateFormValues['end_date']) ?>" required>
                         </label>
                         <label class="admin-facility-field">
                             <span>Nightly rate (€)</span>
                             <input type="number" name="nightly_rate" min="0" max="99999.99" step="0.01" value="<?= e($rateFormValues['nightly_rate']) ?>" placeholder="e.g. 85.00" required>
                         </label>
                         <button class="button button--small" type="submit">Save period</button>
+                        <label class="admin-rate-form__replace"><input type="checkbox" name="replace_overlapping" value="1"<?= $rateFormValues['replace_overlapping'] ? ' checked' : '' ?>> <span>Replace existing prices in this range</span></label>
                         <p class="admin-rate-form__status" role="status" aria-live="polite" data-rate-selection-status>Select a start date, then an end date.</p>
                     </form>
 

@@ -5,7 +5,7 @@ require __DIR__ . '/../includes/admin-auth.php';
 
 admin_start_session();
 if (admin_is_authenticated()) {
-    header('Location: index.php', true, 303);
+    header('Location: bookings.php', true, 303);
     exit;
 }
 
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (is_string($email) && is_string($password)) {
             try {
                 if (admin_authenticate($email, $password)) {
-                    header('Location: index.php', true, 303);
+                    header('Location: bookings.php', true, 303);
                     exit;
                 }
             } catch (RuntimeException | mysqli_sql_exception $exception) {
@@ -76,6 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 No admin account exists yet. Open <a href="setup.php">first-time admin setup</a> from this computer.
             </div>
         <?php endif; ?>
+        <?php if (isset($_GET['password_changed'])): ?><div class="admin-alert" role="status">Password changed. Sign in with your new password.</div><?php endif; ?>
         <?php if ($errorMessage !== ''): ?>
             <div class="admin-alert admin-alert--error" role="alert"><?= e($errorMessage) ?></div>
         <?php endif; ?>
@@ -91,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <button class="button admin-login__submit" type="submit"<?= !$storageReady || $userCount === 0 ? ' disabled' : '' ?>>Sign in <span aria-hidden="true">→</span></button>
         </form>
+        <a class="admin-login__back" href="forgot-password.php">Forgot password?</a>
         <a class="admin-login__back" href="../index.php">Return to the website</a>
     </section>
     <p class="admin-login__footnote">Secure access for Villa Stankovic staff</p>
