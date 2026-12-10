@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $errorMessage === '') {
             if (!admin_create_first_user($email, $password)) {
                 $errorMessage = 'An admin account already exists or setup is busy. Sign in instead.';
             } else {
-                header('Location: index.php', true, 303);
+                header('Location: bookings.php', true, 303);
                 exit;
             }
         } catch (RuntimeException | mysqli_sql_exception $exception) {

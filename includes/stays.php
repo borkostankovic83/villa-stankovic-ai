@@ -1,6 +1,6 @@
 <?php
 
-return [
+$stays = [
     [
         'apartment_id' => 1,
         'slug' => 'apartment-with-terrace',
@@ -132,3 +132,39 @@ return [
         ],
     ],
 ];
+
+require_once __DIR__ . '/database.php';
+$connection = database_connection();
+$contentRows = $connection->query(
+    'SELECT c.*, a.capacity FROM room_public_content c JOIN apartments a ON a.id = c.apartment_id'
+)->fetch_all(MYSQLI_ASSOC);
+$contentByRoom = [];
+foreach ($contentRows as $row) {
+    $contentByRoom[(int) $row['apartment_id']] = $row;
+}
+$photoRows = $connection->query(
+    'SELECT apartment_id, image_path, is_main FROM room_photos ORDER BY apartment_id, sort_order, id'
+)->fetch_all(MYSQLI_ASSOC);
+$photosByRoom = [];
+foreach ($photoRows as $row) {
+    $photosByRoom[(int) $row['apartment_id']][] = $row;
+}
+
+foreach ($stays as &$stay) {
+    $id = $stay['apartment_id'];
+    $content = $contentByRoom[$id] ?? null;
+    $photos = $photosByRoom[$id] ?? [];
+    $mainPhotos = array_values(array_filter($photos, static fn (array $photo): bool => (int) $photo['is_main'] === 1));
+    if ($content === null || $photos === [] || count($mainPhotos) !== 1) {
+        throw new RuntimeException('Room content is incomplete for apartment ' . $id . '.');
+    }
+    $stay['image'] = (string) $mainPhotos[0]['image_path'];
+    $stay['gallery'] = array_column($photos, 'image_path');
+    $stay['capacity'] = (int) $content['capacity'];
+    foreach (['description_en', 'description_cnr', 'amenities_en', 'amenities_cnr'] as $field) {
+        $stay[$field] = (string) $content[$field];
+    }
+}
+unset($stay);
+
+return $stays;

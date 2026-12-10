@@ -23,6 +23,7 @@ include __DIR__ . '/includes/head.php';
             <div class="catalog-intro">
                 <p class="eyebrow"><?= e(t('Villa Stankovic · Tivat')) ?></p>
                 <p><?= e(t('From a cozy room to a spacious apartment, explore the stays available at Villa Stankovic. We are happy to help you find the right fit for your visit.')) ?></p>
+                <?php if (request_is_localhost()): ?><a class="button button--small" href="find-stay.php"><?= e(t('Find my stay')) ?></a><?php endif; ?>
             </div>
             <div class="stay-grid stay-grid--catalog">
                 <?php foreach ($stays as $index => $stay): ?>

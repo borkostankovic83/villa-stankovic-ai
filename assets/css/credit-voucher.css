@@ -1,0 +1,121 @@
+@page {
+    margin: 30px;
+}
+
+.credit-voucher {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 38px;
+    border: 1px solid #d6c99c;
+    background: #fff;
+    color: #202935;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+}
+
+.credit-voucher__brand {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #ded5bb;
+    color: #202935;
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.credit-voucher__brand small {
+    display: block;
+    margin-top: 6px;
+    color: #8a7944;
+    font-size: 9px;
+    font-weight: normal;
+    letter-spacing: 2px;
+}
+
+.credit-voucher__eyebrow {
+    margin: 32px 0 8px;
+    color: #8a7944;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.credit-voucher h1 {
+    margin: 0 0 12px;
+    color: #202935;
+    font-size: 31px;
+    font-weight: normal;
+}
+
+.credit-voucher__intro {
+    margin: 0 0 24px;
+    font-size: 14px;
+    word-wrap: break-word;
+}
+
+.credit-voucher__value {
+    padding: 22px 24px;
+    background: #f7f4e9;
+    border-left: 4px solid #b5a15e;
+}
+
+.credit-voucher__value span,
+.credit-voucher__details span {
+    display: block;
+    color: #786c4a;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.credit-voucher__value strong {
+    display: block;
+    margin-top: 6px;
+    color: #202935;
+    font-size: 32px;
+}
+
+.credit-voucher__details {
+    width: 100%;
+    margin-top: 25px;
+    border-collapse: collapse;
+}
+
+.credit-voucher__details td {
+    width: 50%;
+    padding: 0 10px 15px 0;
+    vertical-align: top;
+    font-size: 14px;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+
+.credit-voucher__details strong {
+    display: block;
+    margin-top: 6px;
+}
+
+.credit-voucher__status {
+    margin: 8px 0 16px;
+    color: #a23e3e;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.credit-voucher__terms {
+    margin: 24px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid #ded5bb;
+    color: #56606a;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media screen and (max-width: 600px) {
+    .credit-voucher {
+        padding: 24px;
+    }
+
+    .credit-voucher h1 {
+        font-size: 25px;
+    }
+}

@@ -47,7 +47,7 @@ try {
 
     $stayDefinitions = require __DIR__ . '/../includes/stays.php';
     foreach ($stayDefinitions as $stay) {
-        $apartmentImages[strtolower((string) $stay['name'])] = (string) $stay['image'];
+        $apartmentImages[(int) $stay['apartment_id']] = (string) $stay['image'];
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -206,7 +206,7 @@ foreach ($apartments as $apartment) {
     }
 }
 $selectedImage = is_array($selectedApartment)
-    ? ($apartmentImages[strtolower((string) $selectedApartment['room_name'])] ?? 'stays/stay-terrace.jpg')
+    ? ($apartmentImages[(int) $selectedApartment['id']] ?? 'stays/stay-terrace.jpg')
     : 'stays/stay-terrace.jpg';
 
 $csrfToken = admin_csrf_token();
@@ -252,7 +252,7 @@ admin_render_header('Add booking', 'bookings');
                     <span>Room</span>
                     <select id="booking-apartment" name="apartment_id" required>
                         <?php foreach ($apartments as $apartment): ?>
-                            <?php $roomImage = $apartmentImages[strtolower((string) $apartment['room_name'])] ?? 'stays/stay-terrace.jpg'; ?>
+                            <?php $roomImage = $apartmentImages[(int) $apartment['id']] ?? 'stays/stay-terrace.jpg'; ?>
                             <option
                                 value="<?= e((string) $apartment['id']) ?>"
                                 data-image="../assets/images/<?= e($roomImage) ?>"

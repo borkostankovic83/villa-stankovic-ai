@@ -1,0 +1,7 @@
+ALTER TABLE admin_users
+    ADD COLUMN display_name VARCHAR(100) NOT NULL DEFAULT '',
+    ADD COLUMN avatar_data MEDIUMBLOB NULL,
+    ADD COLUMN avatar_mime VARCHAR(32) NULL,
+    ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1,
+    ADD COLUMN session_version INT UNSIGNED NOT NULL DEFAULT 1,
+    ADD COLUMN last_login_at DATETIME NULL;

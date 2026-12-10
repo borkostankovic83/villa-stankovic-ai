@@ -73,18 +73,19 @@ function admin_money(mixed $value): string
 
 $csrfToken = admin_csrf_token();
 require __DIR__ . '/layout.php';
-admin_render_header('All bookings', 'bookings');
+admin_render_header('Bookings', 'bookings');
 ?>
 <div class="container admin-content">
     <div class="admin-page-heading">
         <div>
             <p class="eyebrow">Your reservation overview</p>
-            <h1>All bookings</h1>
+            <h1>Bookings</h1>
             <p class="admin-page-heading__description">Review arrivals, guests, booking sources and outstanding balances.</p>
         </div>
         <?php if ($loadError === ''): ?>
             <div class="admin-page-heading__actions">
                 <span class="admin-count"><?= count($bookings) ?> <?= count($bookings) === 1 ? 'booking' : 'bookings' ?></span>
+                <a class="button button--small" href="calendar-exports.php">Calendar links</a>
                 <a class="button button--small" href="create-booking.php">Add booking</a>
             </div>
         <?php endif; ?>
@@ -137,22 +138,23 @@ admin_render_header('All bookings', 'bookings');
                                 <?php if (!empty($booking['guest_phone'])): ?><a class="admin-booking-contact" href="tel:<?= e((string) $booking['guest_phone']) ?>"><?= e((string) $booking['guest_phone']) ?></a><?php endif; ?>
                             </td>
                             <td data-label="Dates">
-                                <?= e(admin_format_date(is_string($booking['start_date']) ? $booking['start_date'] : null)) ?>
-                                <span class="admin-date-separator" aria-label="to">→</span>
-                                <?= e(admin_format_date(is_string($booking['end_date']) ? $booking['end_date'] : null)) ?>
+                                <span class="admin-booking-date"><?= e(admin_format_date(is_string($booking['start_date']) ? $booking['start_date'] : null)) ?></span>
+                                <span class="admin-booking-date"><span class="admin-date-separator" aria-label="to">→</span><?= e(admin_format_date(is_string($booking['end_date']) ? $booking['end_date'] : null)) ?></span>
                             </td>
                             <td data-label="Source"><span class="source-badge <?= e(admin_source_class(is_string($booking['booking_source']) ? $booking['booking_source'] : null)) ?>"><?= e(admin_source_label(is_string($booking['booking_source']) ? $booking['booking_source'] : null)) ?></span></td>
                             <td data-label="Paid"><?= e(admin_money($booking['advance_paid'])) ?> €</td>
                             <td data-label="Total"><?= e(admin_money($booking['total_price'])) ?> €</td>
                             <td data-label="Due" class="<?= $balanceDue > 0 ? 'admin-balance-due' : 'admin-balance-settled' ?>"><?= e(admin_money($balanceDue)) ?> €</td>
-                            <td data-label="Actions" class="admin-booking-actions">
-                                <?php if (!empty($booking['note'])): ?><span class="admin-booking-note"><strong>Note:</strong> <?= e((string) $booking['note']) ?></span><?php endif; ?>
-                                <a class="admin-booking-action" href="edit-booking.php?id=<?= e((string) $booking['id']) ?>">Edit</a>
-                                <form method="post" action="delete-booking.php" onsubmit="return confirm('Delete this booking permanently from the Villa Stankovic database? This will not update Airbnb or Booking.com.')">
-                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                    <input type="hidden" name="booking_id" value="<?= e((string) $booking['id']) ?>">
-                                    <button class="admin-booking-action admin-booking-action--delete" type="submit">Delete</button>
-                                </form>
+                            <td data-label="Actions">
+                                <div class="admin-booking-actions">
+                                    <?php if (!empty($booking['note'])): ?><span class="admin-booking-note"><strong>Note:</strong> <?= e((string) $booking['note']) ?></span><?php endif; ?>
+                                    <a class="admin-booking-action" href="edit-booking.php?id=<?= e((string) $booking['id']) ?>">Edit</a>
+                                    <form method="post" action="delete-booking.php" onsubmit="return confirm('Delete this booking permanently from the Villa Stankovic database? This will not update Airbnb or Booking.com.')">
+                                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                        <input type="hidden" name="booking_id" value="<?= e((string) $booking['id']) ?>">
+                                        <button class="admin-booking-action admin-booking-action--delete" type="submit">Delete</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
